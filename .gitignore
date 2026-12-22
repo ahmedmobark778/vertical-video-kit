@@ -1,0 +1,6 @@
+out/
+__pycache__/
+*.pyc
+audio_lines/
+assets/*.png
+!assets/README.md

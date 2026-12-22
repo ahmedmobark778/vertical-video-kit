@@ -1,0 +1,24 @@
+{
+  "out": "out/example.mp4",
+  "tts_dir": "audio_lines",
+  "tempo": 1.1,
+  "fps": 30,
+  "size": [1080, 1920],
+  "brand": "YOUR BRAND",
+  "series": "SERIES NAME",
+  "end_card": {"pill": "link in the first comment", "follow": "follow for more"},
+  "lines": [
+    {"audio": "l1.wav", "text": "first spoken line, word for word"},
+    {"audio": "l2.wav", "text": "second spoken line, word for word"},
+    {"audio": "l3.wav", "text": "third spoken line, word for word"},
+    {"audio": "l4.wav", "text": "closing line, word for word"}
+  ],
+  "scenes": [
+    {"kind": "hook", "head": "BIG OPENING LINE", "sub": "small supporting line"},
+    {"kind": "panel", "head": "A CARD", "sub": "what it shows", "panel": "bubble",
+     "bubble": "a link", "text": "second spoken line, word for word"},
+    {"kind": "panel", "head": "ANOTHER CARD", "sub": "what it shows", "panel": "grid",
+     "text": "third spoken line, word for word"},
+    {"kind": "end", "head": "CLOSING LINE", "sub": "link in the first comment"}
+  ]
+}
