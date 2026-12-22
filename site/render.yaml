@@ -1,0 +1,12 @@
+# Render blueprint: one free web service from this repo.
+# New + Blueprint in the Render dashboard, pick this repo, apply.
+services:
+  - type: web
+    name: shadow-video-kit
+    runtime: docker
+    plan: free            # 0.1 CPU / 512 MB. A 45s video takes ~15-20 min here.
+    # plan: starter       # 0.5 CPU / 512 MB, $7/mo: ~4-5 min for the same video.
+    rootDir: site
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
