@@ -1,0 +1,9 @@
+{
+  "name": "shadow-video-kit",
+  "build": { "dockerfile": "Dockerfile" },
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [7860],
+  "portsAttributes": {
+    "7860": { "label": "video-kit", "visibility": "public", "onAutoForward": "notify" }
+  }
+}
