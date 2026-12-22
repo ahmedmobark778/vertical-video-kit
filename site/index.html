@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06050c">
+<title>شادو إكسبلويت — أداة الفيديو</title>
+<style>
+  :root{
+    --bg:#06050c; --card:#12101f; --card2:#181428; --line:#2e2650;
+    --acc:#7c5cf6; --acc2:#a78bfa; --txt:#f7f5ff; --mut:#9c93c4; --green:#2ed28c; --red:#ff6b81;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--txt)}
+  body{
+    font-family:"SF Arabic","Geeza Pro","Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(124,92,246,.28), transparent 60%),
+      radial-gradient(90% 50% at 100% 100%, rgba(56,26,140,.35), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+    padding:18px 14px calc(34px + env(safe-area-inset-bottom));
+  }
+  main{max-width:560px; margin:0 auto}
+  header{text-align:center; padding:10px 0 18px}
+  .mark{display:inline-flex; align-items:center; gap:9px; color:var(--txt)}
+  .mark svg{width:22px; height:22px; filter:drop-shadow(0 0 10px rgba(167,139,250,.7))}
+  .wordmark{font-family:"DejaVu Sans",system-ui,sans-serif; font-weight:700; font-size:13px; letter-spacing:3.2px}
+  h1{font-size:26px; margin:12px 0 6px; font-weight:800}
+  .sub{margin:0; color:var(--mut); font-size:14px; line-height:1.7}
+  .card{
+    background:linear-gradient(180deg, rgba(24,20,40,.92), rgba(18,16,31,.92));
+    border:1px solid var(--line); border-radius:22px; padding:16px 14px; margin:0 0 14px;
+    box-shadow:0 18px 40px -28px #000;
+  }
+  .label{font-size:13px; font-weight:700; color:var(--txt); margin:4px 2px 8px; display:flex; gap:8px; align-items:baseline}
+  .hint{font-size:12px; font-weight:400; color:var(--mut)}
+  .seg{display:flex; gap:8px; margin-bottom:16px}
+  .seg button{
+    flex:1; padding:11px 8px; border-radius:14px; border:1px solid var(--line);
+    background:var(--card2); color:var(--mut); font-size:14px; font-family:inherit; font-weight:600;
+  }
+  .seg button.on{border-color:var(--acc); color:#fff; background:linear-gradient(180deg, rgba(124,92,246,.34), rgba(124,92,246,.12))}
+  textarea, input[type=url]{
+    width:100%; border-radius:16px; border:1px solid var(--line); background:#0c0a16;
+    color:var(--txt); font-family:inherit; font-size:16px; line-height:1.95; padding:12px 13px;
+    outline:none; resize:vertical;
+  }
+  textarea{min-height:190px}
+  textarea:focus, input[type=url]:focus{border-color:var(--acc)}
+  .note{font-size:12px; color:var(--mut); line-height:1.7; margin:8px 2px 18px}
+  .rows{display:flex; flex-direction:column; gap:8px; margin-bottom:6px}
+  .row{
+    display:flex; gap:10px; align-items:center; padding:9px 10px; border-radius:16px;
+    background:#0e0b1a; border:1px solid #221b3d;
+  }
+  .num{
+    flex:0 0 26px; height:26px; border-radius:9px; background:#1d1733; color:var(--acc2);
+    font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center;
+  }
+  .rowmain{flex:1; min-width:0}
+  .preview{font-size:13px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pick{display:inline-flex; align-items:center; gap:6px; margin-top:5px; cursor:pointer}
+  .pick input{display:none}
+  .picklabel{
+    font-size:13px; font-weight:600; color:var(--acc2); border:1px dashed #4a3a7c;
+    border-radius:10px; padding:5px 10px; background:rgba(124,92,246,.08);
+  }
+  .pick.have .picklabel{color:var(--green); border-style:solid; border-color:#245c45; background:rgba(46,210,140,.08)}
+  .fname{font-size:12px; color:var(--mut); direction:ltr; unicode-bidi:embed}
+  .warnline{font-size:12px; color:#ffce6b; margin:6px 2px 0; line-height:1.6}
+  .extra{margin-top:16px; border-top:1px solid #221b3d; padding-top:12px}
+  .extra summary{font-size:13px; color:var(--mut); cursor:pointer}
+  .extra input{margin-top:10px; font-size:13px; color:var(--mut); width:100%}
+  .build{
+    width:100%; margin-top:18px; padding:16px; border:0; border-radius:18px; color:#fff;
+    font-family:inherit; font-size:17px; font-weight:800;
+    background:linear-gradient(180deg,#8f74ff,#6a48e8);
+    box-shadow:0 14px 30px -14px rgba(124,92,246,.9);
+  }
+  .build:disabled{opacity:.55; box-shadow:none}
+  .errors{
+    margin-top:14px; border:1px solid #5b2334; background:rgba(255,107,129,.08);
+    border-radius:14px; padding:11px 12px; color:#ffc2cc; font-size:13.5px; line-height:1.8;
+  }
+  .errors div+div{margin-top:6px}
+  #progress .ptext{font-size:15px; font-weight:700; margin-bottom:12px}
+  .bar{height:10px; border-radius:99px; background:#1b1530; overflow:hidden}
+  .bar i{display:block; height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#7c5cf6,#a78bfa); transition:width .35s ease}
+  .pmeta{margin-top:9px; font-size:12.5px; color:var(--mut); display:flex; justify-content:space-between; gap:10px}
+  #result video{width:100%; border-radius:16px; background:#000; display:block; aspect-ratio:9/16}
+  .save{
+    display:block; text-align:center; margin-top:12px; padding:14px; border-radius:16px;
+    background:var(--green); color:#04231a; font-weight:800; font-size:16px; text-decoration:none;
+  }
+  .copyblock{margin-top:16px; display:flex; flex-direction:column; gap:12px}
+  .copyhead{display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--mut); font-weight:700; margin-bottom:6px}
+  .copyhead button{
+    border:1px solid var(--line); background:var(--card2); color:var(--acc2); font-family:inherit;
+    font-size:12px; font-weight:700; padding:6px 12px; border-radius:10px;
+  }
+  pre{
+    margin:0; white-space:pre-wrap; word-break:break-word; font-family:inherit; font-size:14.5px;
+    line-height:1.85; background:#0c0a16; border:1px solid #221b3d; border-radius:14px; padding:11px 12px;
+  }
+  .ghost{
+    width:100%; margin-top:14px; padding:13px; border-radius:14px; border:1px solid var(--line);
+    background:transparent; color:var(--mut); font-family:inherit; font-size:14px; font-weight:600;
+  }
+  footer{text-align:center; color:#5d5479; font-size:11.5px; margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#f7f5ff" d="M62 8a44 44 0 1 0 0 84A44 44 0 0 1 62 8z"/></svg>
+      <span class="wordmark">SHADOW EXPLOIT</span>
+    </div>
+    <h1>أداة الفيديو</h1>
+    <p class="sub">اكتب السكريبت، حط صوت كل سطر، واضغط زرار واحد.</p>
+  </header>
+
+  <section class="card" id="setup">
+    <div class="label">القالب</div>
+    <div class="seg" id="presets"></div>
+
+    <div class="label">السكريبت <span class="hint">كل سطر = مشهد</span></div>
+    <textarea id="script" spellcheck="false" autocapitalize="off"></textarea>
+    <div class="note">أول سطر بيطلع هوك، وآخر سطر كارت النهاية، والسطور اللي في النص بتطلع كروت عنوانها من كلامك.</div>
+
+    <div class="label">الصوت <span class="hint" id="audiohint">ملف لكل سطر، بالترتيب</span></div>
+    <div class="rows" id="rows"></div>
+    <div class="warnline" id="shiftwarn" hidden>غيرت عدد السطور — راجع إن كل سطر واخد صوته الصح.</div>
+
+    <div class="label" style="margin-top:18px">لينك أول تعليق <span class="hint">اختياري</span></div>
+    <input id="link" type="url" inputmode="url" dir="ltr" placeholder="https://...">
+
+    <details class="extra">
+      <summary>صورة الشخصية (اختياري — PNG)</summary>
+      <input id="char" type="file" accept="image/*">
+    </details>
+
+    <div class="errors" id="errors" hidden></div>
+    <button class="build" id="build">اعمل الفيديو</button>
+  </section>
+
+  <section class="card" id="progress" hidden>
+    <div class="ptext" id="ptext">بجهز…</div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="pmeta"><span id="pmeta"></span><span id="peta"></span></div>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <video id="player" controls playsinline preload="metadata"></video>
+    <a class="save" id="save" href="#">حمّل الفيديو</a>
+    <div class="copyblock">
+      <div>
+        <div class="copyhead"><span>الكابشن (سطر واحد)</span><button data-copy="caption">نسخ</button></div>
+        <pre id="caption"></pre>
+      </div>
+      <div>
+        <div class="copyhead"><span>الهاشتاجات (من زرار الهاشتاج)</span><button data-copy="hashtags">نسخ</button></div>
+        <pre id="hashtags"></pre>
+      </div>
+      <div>
+        <div class="copyhead"><span>أول تعليق</span><button data-copy="first_comment">نسخ</button></div>
+        <pre id="first_comment"></pre>
+      </div>
+    </div>
+    <button class="ghost" id="again">فيديو جديد</button>
+  </section>
+
+  <footer>الرندر بيحسب الفريمات اللي اتكتبت فعلاً، مش شريط وهمي.</footer>
+</main>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const scriptEl = $('script'), rowsEl = $('rows'), errEl = $('errors'),
+        buildBtn = $('build'), progEl = $('progress'), resEl = $('result');
+  const state = { presets: [], presetId: null, lines: [], files: {}, chars: null,
+                  jobId: null, timer: null, linesAtPick: null };
+
+  function lines(){ return scriptEl.value.split('\n').map(s => s.trim()).filter(Boolean); }
+  function preview(t){ return t.length > 46 ? t.slice(0, 46) + '…' : t; }
+
+  function fmt(sec){
+    if (sec == null) return '';
+    sec = Math.max(0, Math.round(sec));
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  function renderRows(){
+    const ls = lines();
+    const changed = state.linesAtPick !== null && state.linesAtPick !== ls.length;
+    $('shiftwarn').hidden = !changed;
+    rowsEl.innerHTML = '';
+    ls.forEach((text, i) => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const num = document.createElement('span'); num.className = 'num'; num.textContent = i + 1;
+      const main = document.createElement('div'); main.className = 'rowmain';
+      const pv = document.createElement('div'); pv.className = 'preview'; pv.textContent = preview(text);
+      const pick = document.createElement('label'); pick.className = 'pick';
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'audio/*,.wav,.mp3,.m4a,.ogg,.opus,.aac,.amr';
+      const lbl = document.createElement('span'); lbl.className = 'picklabel';
+      const f = state.files[i];
+      if (f){ pick.classList.add('have'); lbl.textContent = '✓ ' + f.name; }
+      else { lbl.textContent = 'اختار الصوت'; }
+      inp.addEventListener('change', () => {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        state.files[i] = file;
+        state.linesAtPick = ls.length;
+        renderRows();
+      });
+      pick.appendChild(inp); pick.appendChild(lbl);
+      main.appendChild(pv); main.appendChild(pick);
+      if (f && f._dur) {
+        const d = document.createElement('span'); d.className = 'fname'; d.textContent = fmt(f._dur);
+        main.appendChild(d);
+      }
+      row.appendChild(num); row.appendChild(main);
+      rowsEl.appendChild(row);
+    });
+    $('audiohint').textContent = ls.length ? (Object.keys(state.files).length + ' من ' + ls.length + ' ملف') : 'ملف لكل سطر، بالترتيب';
+    state.lines = ls;
+  }
+
+  function readDuration(file, cb){
+    try {
+      const a = document.createElement('audio');
+      a.preload = 'metadata';
+      a.src = URL.createObjectURL(file);
+      a.addEventListener('loadedmetadata', () => {
+        if (isFinite(a.duration) && a.duration > 0){ file._dur = a.duration; }
+        URL.revokeObjectURL(a.src); cb();
+      });
+      a.addEventListener('error', () => { URL.revokeObjectURL(a.src); cb(); });
+    } catch(e){ cb(); }
+  }
+
+  function setPreset(id){
+    state.presetId = id;
+    state.files = {}; state.linesAtPick = null;
+    document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+    const p = state.presets.find(x => x.id === id);
+    if (p) scriptEl.value = p.lines.join('\n');
+    hide(errEl); renderRows();
+  }
+
+  function showErrors(list){
+    errEl.innerHTML = '';
+    list.forEach(m => { const d = document.createElement('div'); d.textContent = m; errEl.appendChild(d); });
+    errEl.hidden = false;
+    errEl.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+  function hide(el){ el.hidden = true; }
+
+  function isAudioName(name){
+    return /\.(wav|mp3|m4a|aac|ogg|oga|opus|flac|webm|mp4|mov|amr|3gp)$/i.test(name || '');
+  }
+
+  function validate(){
+    const ls = lines(), errs = [];
+    if (ls.length < 2) errs.push('لازم سطرين على الأقل: أول سطر هوك، وآخر سطر كارت النهاية.');
+    if (ls.length > 20) errs.push('الحد الأقصى 20 سطر.');
+    const picked = Object.keys(state.files).filter(k => Number(k) < ls.length);
+    const missing = [];
+    ls.forEach((_, i) => { if (!state.files[i]) missing.push(i + 1); });
+    if (missing.length) errs.push('السطر ' + missing.join(' و') + ' مالوش صوت — اختار ملف لكل سطر.');
+    if (picked.length && picked.length !== ls.length) {
+      errs.push('فيه ' + ls.length + ' سطور و' + picked.length + ' ملفات صوت. لازم ملف لكل سطر.');
+    }
+    Object.keys(state.files).forEach(k => {
+      const f = state.files[k];
+      if (!isAudioName(f.name) && !(f.type || '').startsWith('audio/')) {
+        errs.push('الملف اللي في السطر ' + (Number(k) + 1) + ' (' + f.name + ') مش ملف صوت.');
+      }
+    });
+    return errs;
+  }
+
+  async function build(){
+    hide(errEl);
+    const errs = validate();
+    if (errs.length){ showErrors(errs); return; }
+    const fd = new FormData();
+    fd.append('preset', state.presetId);
+    fd.append('lines', JSON.stringify(lines()));
+    fd.append('link', $('link').value.trim());
+    lines().forEach((_, i) => { const f = state.files[i]; if (f) fd.append('audio' + i, f, f.name); });
+    const ch = $('char').files && $('char').files[0];
+    if (ch) fd.append('character', ch);
+
+    buildBtn.disabled = true; buildBtn.textContent = 'بيبدأ…';
+    hide(resEl);
+    progEl.hidden = false;
+    $('ptext').textContent = 'بجهز الصوت…';
+    $('bar').style.width = '0%'; $('pmeta').textContent = ''; $('peta').textContent = '';
+    progEl.scrollIntoView({behavior:'smooth', block:'center'});
+
+    let r, data;
+    try {
+      r = await fetch('/api/build', {method:'POST', body: fd});
+      data = await r.json();
+    } catch(e){
+      fail('مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.');
+      return;
+    }
+    if (!r.ok){
+      buildBtn.disabled = false; buildBtn.textContent = 'اعمل الفيديو';
+      progEl.hidden = true;
+      showErrors(data.errors || ['حصلت مشكلة قبل ما يبدأ. جرّب تاني.']);
+      return;
+    }
+    state.jobId = data.job_id;
+    buildBtn.textContent = 'بيترندر…';
+    poll();
+  }
+
+  function fail(msg){
+    clearInterval(state.timer); state.timer = null;
+    buildBtn.disabled = false; buildBtn.textContent = 'اعمل الفيديو';
+    progEl.hidden = true;
+    showErrors([msg]);
+  }
+
+  async function poll(){
+    if (!state.jobId) return;
+    let d;
+    try {
+      const r = await fetch('/api/jobs/' + state.jobId);
+      d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'bad');
+    } catch(e){
+      fail(e.message && e.message.length > 4 ? e.message : 'الرندر وقف. جرّب تاني.');
+      return;
+    }
+    const total = d.total || 0, frames = d.frames || 0;
+    if (d.phase === 'render' || d.phase === 'mix' || d.phase === 'mux'){
+      const pct = total ? Math.min(100, Math.round(frames / total * 100)) : 0;
+      $('bar').style.width = pct + '%';
+      if (d.phase === 'render'){
+        $('ptext').textContent = 'بيترندر… ' + frames + ' من ' + total + ' فريم';
+        $('pmeta').textContent = pct + '%';
+        $('peta').textContent = d.eta ? ('باقي ' + fmt(d.eta)) : '';
+      } else {
+        $('ptext').textContent = d.message || 'بيكمل…';
+        $('bar').style.width = '100%';
+        $('pmeta').textContent = '100%'; $('peta').textContent = '';
+      }
+    } else if (d.phase === 'prep'){
+      $('ptext').textContent = 'بيجهز الصوت وبيقيس المدة…';
+    } else if (d.phase === 'error'){
+      fail(d.error || 'الرندر وقف. جرّب تاني.');
+      return;
+    } else if (d.phase === 'done'){
+      clearInterval(state.timer); state.timer = null;
+      showResult(d);
+      return;
+    }
+    state.timer = setTimeout(poll, 1200);
+  }
+
+  function showResult(d){
+    buildBtn.disabled = false; buildBtn.textContent = 'اعمل الفيديو';
+    progEl.hidden = true;
+    $('player').src = d.video_url;
+    $('save').href = d.video_url + '?download=1';
+    $('caption').textContent = d.caption || '';
+    $('hashtags').textContent = d.hashtags || '—';
+    $('first_comment').textContent = d.first_comment || '';
+    const mb = d.size ? (d.size / 1048576).toFixed(1) + ' ميجا' : '';
+    $('save').textContent = 'حمّل الفيديو' + (mb ? ' (' + mb + ')' : '');
+    resEl.hidden = false;
+    resEl.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(b => {
+    b.addEventListener('click', async () => {
+      const t = $(b.dataset.copy).textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'اتنسخ'; }
+      catch(e){ b.textContent = 'علّمه وانسخه'; }
+      setTimeout(() => { b.textContent = 'نسخ'; }, 1600);
+    });
+  });
+
+  buildBtn.addEventListener('click', build);
+  $('again').addEventListener('click', () => {
+    resEl.hidden = true; progEl.hidden = true;
+    document.getElementById('setup').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  scriptEl.addEventListener('input', renderRows);
+
+  (async function init(){
+    try {
+      const r = await fetch('/api/presets');
+      state.presets = await r.json();
+    } catch(e){ state.presets = []; }
+    const seg = $('presets');
+    state.presets.forEach(p => {
+      const b = document.createElement('button');
+      b.textContent = p.title; b.dataset.id = p.id;
+      b.addEventListener('click', () => setPreset(p.id));
+      seg.appendChild(b);
+    });
+    if (state.presets.length) setPreset(state.presets[0].id);
+    else { scriptEl.value = ''; renderRows(); }
+  })();
+})();
+</script>
+</body>
+</html>
