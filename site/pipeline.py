@@ -151,6 +151,28 @@ def probe(path):
 
 
 _ASSETS = {'dir': ''}
+_SERIES_DY = {'dy': 0}
+_orig_end_card = B.end_card
+_orig_header = B.header
+
+
+def _end_card(img, assets_dir, head, sub, pill, follow, t_local, brand=None):
+    """The end card draws its own header at y=300, so a series pill (y=250) runs
+    under a long title. Push that header down by the same band the other scenes use."""
+    dy = _SERIES_DY['dy'] + 20
+
+    def header(im, ad, h, s, tl, y=300, avatar_xy=None, brand=None):
+        return _orig_header(im, ad, h, s, tl, y=y + dy, avatar_xy=avatar_xy, brand=brand)
+
+    B.header = header
+    try:
+        return _orig_end_card(img, assets_dir, head, sub, pill, follow, t_local, brand=brand)
+    finally:
+        B.header = _orig_header
+
+
+B.end_card = _end_card
+
 
 
 def _install_portrait_panel():
@@ -191,6 +213,7 @@ def run(job, spec, audio_paths, template, link, log=print):
     fps = spec['fps']
     assets = spec['assets_dir']
     _ASSETS['dir'] = assets
+    _SERIES_DY['dy'] = 55 if spec.get('series') else 0
     os.makedirs(assets, exist_ok=True)
     for name in ('character-head.png', 'character-full.png', 'app-full.png'):
         src = os.path.join(HERE, 'assets', name)
